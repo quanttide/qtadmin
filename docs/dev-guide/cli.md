@@ -6,7 +6,7 @@ qtadmin entity founder/company/alliance/academy
 
 qtadmin domain data/ etc
 
-qtadmin domain asset maintain：第二大脑通用资产维护——从 `qtfounder asset maintain` 泛化，资产名/路径/布局/迁移边全读契约（缺省内置第二大脑通用契约，各仓可写 `.quanttide/asset-contract.toml` 覆盖），同一个命令服务整个第二大脑。命令面、数据对象与边界见 [`src/cli/docs/api-references/domain/asset-maintain.md`](../../src/cli/docs/api-references/domain/asset-maintain.md)。
+qtadmin domain asset maintain：第二大脑通用资产维护——从 `qtfounder asset maintain` 泛化，资产名/路径/布局/迁移边全读契约（缺省内置第二大脑通用契约，各仓可写 `.quanttide/asset/contract.toml` 覆盖），同一个命令服务整个第二大脑。命令面、数据对象与边界见 [`src/cli/docs/api-references/domain/asset-maintain.md`](../../src/cli/docs/api-references/domain/asset-maintain.md)。
 
 qtadmin adapter feishu/ etc
 

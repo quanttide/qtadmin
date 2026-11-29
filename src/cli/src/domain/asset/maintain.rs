@@ -18,7 +18,7 @@ pub struct MaintainArgs {
     /// 起点；从这里向上定位含契约 source 路径的仓根（起点本身含就直接用），缺省当前目录
     #[arg(long, default_value = ".")]
     pub root: PathBuf,
-    /// 契约文件；缺省走环境变量、向上找 .quanttide/asset-contract.toml、内置通用契约
+    /// 契约文件；缺省走环境变量、向上找 .quanttide/asset/contract.toml、内置通用契约
     #[arg(long)]
     pub rules: Option<PathBuf>,
     /// 只整理与校验，不移动；有待移动内容时退出码 1

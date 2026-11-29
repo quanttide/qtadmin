@@ -2,7 +2,7 @@
 //!
 //! 从 `qtfounder asset maintain` 泛化：算法照搬，事实源从「某个仓的二十种资产」
 //! 换成可替换的资产契约。契约未指定时用内置的第二大脑通用契约，任何标准结构的仓
-//! 直接可用；布局或资产表不同的仓写一份 `.quanttide/asset-contract.toml` 即可。
+//! 直接可用；布局或资产表不同的仓写一份 `.quanttide/asset/contract.toml` 即可。
 
 pub mod contract;
 pub mod maintain;

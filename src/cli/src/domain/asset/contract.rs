@@ -3,14 +3,14 @@
 //! 与 `qtfounder asset` 的契约相比，这里不认死二十种资产、不认死 `context` / `archive`
 //! 的名字与路径：角色、资产名、路径、布局、迁移边全从契约读。内置的第二大脑通用契约
 //! 覆盖标准结构（`data/` + `docs/` + `apps/` + `packages/` + `examples/`），任一仓可用
-//! `.quanttide/asset-contract.toml` 覆盖，也可用 `--rules` 直接指定。
+//! `.quanttide/asset/contract.toml` 覆盖，也可用 `--rules` 直接指定。
 
 use std::path::{Component, Path, PathBuf};
 
 use serde::Deserialize;
 
 pub const CONTRACT_ENV: &str = "QTADMIN_DOMAIN_ASSET_CONTRACT";
-pub const CONTRACT_RELATIVE: &str = ".quanttide/asset-contract.toml";
+pub const CONTRACT_RELATIVE: &str = ".quanttide/asset/contract.toml";
 const BUNDLED_ORIGIN: &str = "内置（第二大脑通用资产契约）";
 
 /// 资产契约：`[[asset]]`、`[[relation]]` 与 `[maintain]` 三段。
@@ -123,7 +123,7 @@ fn default_scaffold() -> Vec<String> {
 }
 
 impl Contract {
-    /// `--rules` → 环境变量 → 自起点向上找 `.quanttide/asset-contract.toml` → 内置通用契约。
+    /// `--rules` → 环境变量 → 自起点向上找 `.quanttide/asset/contract.toml` → 内置通用契约。
     /// 返回契约与来源说明；输出里要能看见这次到底按哪份契约在搬。
     pub fn load(rules: Option<&Path>, start: &Path) -> Result<(Self, String), String> {
         let (path, origin) = locate(rules, start)?;
@@ -305,6 +305,7 @@ fn locate(rules: Option<&Path>, start: &Path) -> Result<(PathBuf, String), Strin
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::fs;
 
     fn bundled() -> Contract {
         Contract::parse(include_str!("default-contract.toml"), "内置").unwrap()
@@ -317,6 +318,40 @@ mod tests {
         assert!(contract.exit().is_some());
         assert!(contract.memory().len() >= 12);
         assert!(contract.intake().is_ok());
+    }
+
+    #[test]
+    fn 按规范路径向上找到仓内契约() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let contract_path = root.join(CONTRACT_RELATIVE);
+        fs::create_dir_all(contract_path.parent().unwrap()).unwrap();
+        fs::write(
+            &contract_path,
+            r#"
+                [[asset]]
+                name = "inbox"
+                role = "source"
+                path = "data/context/"
+                layout = "domain-asset"
+                [[asset]]
+                name = "insight"
+                role = "memory"
+                path = "data/insight/"
+                layout = "asset-domain"
+                [[relation]]
+                kind = "intake"
+                from = "source"
+                to = "memory"
+            "#,
+        )
+        .unwrap();
+        let start = root.join("data/context");
+        fs::create_dir_all(&start).unwrap();
+
+        let (contract, origin) = Contract::load(None, &start).unwrap();
+        assert_eq!(contract.source().unwrap().name, "inbox");
+        assert!(origin.contains(CONTRACT_RELATIVE));
     }
 
     #[test]

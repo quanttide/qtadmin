@@ -18,7 +18,7 @@ qtadmin domain asset maintain --json      # 机器读
 | 参数 | 说明 |
 |------|------|
 | `--root <PATH>` | 起点（缺省 `.`）。从起点沿祖先向上，找第一个直接含契约 source 路径的目录；起点本身含就直接用。走不到或找不到都报错退出，不返回空计划 |
-| `--rules <FILE>` | 显式指定契约文件；缺省查找顺序：环境变量 → 向上找 `.quanttide/asset-contract.toml` → 内置第二大脑通用契约 |
+| `--rules <FILE>` | 显式指定契约文件；缺省查找顺序：环境变量 → 向上找 `.quanttide/asset/contract.toml` → 内置第二大脑通用契约 |
 | `--check` | 只整理与校验，不移动；有待搬内容时退出码 1 |
 | `--dry-run` | 预览，不落盘 |
 | `--json` | 输出结构化结果 |
@@ -55,7 +55,7 @@ data/context/default/journal/2026-11-28.md → data/journal/default/2026-11-28.m
 
 1. `--rules <FILE>`：必须存在，否则报错。
 2. 环境变量 `QTADMIN_DOMAIN_ASSET_CONTRACT`：必须存在，否则报错。
-3. 自 `--root` 起点向上找 `.quanttide/asset-contract.toml`：各仓自己的资产表放这里。
+3. 自 `--root` 起点向上找 `.quanttide/asset/contract.toml`：各仓自己的资产表放这里。
 4. 内置 `src/domain/asset/default-contract.toml`：第二大脑标准结构的公约数，新仓开箱可用。
 
 输出里 `契约：` 一行会写明这次用的是哪份契约，JSON 里是 `contract` 字段。

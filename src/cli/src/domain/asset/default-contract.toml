@@ -1,7 +1,7 @@
 # 第二大脑通用资产契约（qtadmin domain asset maintain 的内置缺省）
 #
 # 这是「标准结构」的公约数，不是某个主体仓的事实源：资产名、路径、布局、迁移边
-# 都可改。任一仓在 .quanttide/asset-contract.toml 写自己的版本即可覆盖；也可用
+# 都可改。任一仓在 .quanttide/asset/contract.toml 写自己的版本即可覆盖；也可用
 # --rules 指一份契约。找不到这些才落回本文件。
 domain = "asset"
 

@@ -43,7 +43,7 @@ qtadmin CLI 围绕**第二大脑结构**组织：五个二级子命令 `entity` 
 
 ### 0.1.0-alpha.3 —— 领域轴接入第一个数据源
 
-- `domain asset maintain`：从 `qtfounder asset maintain` 泛化，资产名/路径/布局/迁移边读契约；内置第二大脑通用契约，各仓可写 `.quanttide/asset-contract.toml` 覆盖
+- `domain asset maintain`：从 `qtfounder asset maintain` 泛化，资产名/路径/布局/迁移边读契约；内置第二大脑通用契约，各仓可写 `.quanttide/asset/contract.toml` 覆盖
 - API 参考 `domain/asset-maintain.md` 开张；帮助与退出码接好，骨架叶子不动
 - 下一步：拿各领域仓的真实 `data/context` 跑 `--check` / `--dry-run`，用实践冲刷契约
 
