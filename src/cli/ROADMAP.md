@@ -5,14 +5,14 @@ qtadmin CLI 围绕**第二大脑结构**组织：五个二级子命令 `entity` 
 - 设计正本：[`../../docs/dev-guide/cli.md`](../../docs/dev-guide/cli.md)
 - API 参考：[`docs/api-references/`](docs/api-references/)（逐命令展开：命令面、数据对象、边界与状态）
 - 动机实录：`data/journal/default/2026-11-06.md`（前中后台分工、先显性化、用实践冲刷结构）
-- 当前状态：0.1.0-alpha.1 已发（四命令骨架，tag `cli/v0.1.0-alpha.1`）；职能模块（human / business / asset / connect / knowl / share）已全部迁出至产品线仓
+- 当前状态：0.1.0-alpha.2 已发（五命令骨架，tag `cli/v0.1.0-alpha.2`）；`domain asset maintain` 已接数据源（0.1.0-alpha.3，待发）；职能模块（human / business / asset / connect / knowl / share）已全部迁出至产品线仓
 
 ## 命令结构
 
 | 二级命令 | 下一级示例 | 说明 |
 |:--------:|-----------|------|
 | `entity` | founder / company / alliance / academy | 主体 |
-| `domain` | `data/` 等 | 领域 |
+| `domain` | `asset maintain`、`data/` 等 | 领域——`asset maintain` 从 qtfounder 泛化，契约驱动、适用整个第二大脑 |
 | `adapter` | `feishu/` 等 | 适配 |
 | `category` | 按范畴结构挂，示例待定 | 范畴 |
 | `activity` | qtclass 等 | 活动——招生等活动，enroll 属活动不属主体，不挂 entity |
@@ -21,7 +21,7 @@ qtadmin CLI 围绕**第二大脑结构**组织：五个二级子命令 `entity` 
 
 | 版本载体 | 当前版本 | 下一版本 | 就绪条件 |
 |:--------:|:--------:|:--------:|----------|
-| `Cargo.toml`、`CHANGELOG.md` | 0.1.0-alpha.2（代码与 CHANGELOG 已就位） | 0.1.0-alpha.3 | 发 `cli/v0.1.0-alpha.2`（tag + GitHub Release）；下一版随数据源接入或下一轴页面 |
+| `Cargo.toml`、`CHANGELOG.md` | 0.1.0-alpha.3（代码与 CHANGELOG 已就位） | 0.1.0-alpha.4 | `domain asset maintain` 数据源已接；下一版随下一轴数据源接入或结构冲刷结果 |
 
 版本发布规范见 `CONTRIBUTING.md`：单一数据源 `Cargo.toml`，标签 `cli/v<version>`；预发布从 alpha 起步。
 
@@ -40,6 +40,12 @@ qtadmin CLI 围绕**第二大脑结构**组织：五个二级子命令 `entity` 
 - 招生业务文档随结构移位：`docs/intro/qtclass/enroll.md` → `docs/intro/activity/qtclass.md`
 - API 参考开张：`docs/api-references/activity/qtclass.md`——业务需求四节（意图/痛点/愿景/边界）翻译为命令面、数据对象、状态映射与 API 承诺
 - 升版本、补 CHANGELOG、发 `cli/v0.1.0-alpha.2`
+
+### 0.1.0-alpha.3 —— 领域轴接入第一个数据源
+
+- `domain asset maintain`：从 `qtfounder asset maintain` 泛化，资产名/路径/布局/迁移边读契约；内置第二大脑通用契约，各仓可写 `.quanttide/asset-contract.toml` 覆盖
+- API 参考 `domain/asset-maintain.md` 开张；帮助与退出码接好，骨架叶子不动
+- 下一步：拿各领域仓的真实 `data/context` 跑 `--check` / `--dry-run`，用实践冲刷契约
 
 ### alpha 迭代 —— 用实践冲刷结构
 

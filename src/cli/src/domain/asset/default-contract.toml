@@ -1,0 +1,187 @@
+# 第二大脑通用资产契约（qtadmin domain asset maintain 的内置缺省）
+#
+# 这是「标准结构」的公约数，不是某个主体仓的事实源：资产名、路径、布局、迁移边
+# 都可改。任一仓在 .quanttide/asset-contract.toml 写自己的版本即可覆盖；也可用
+# --rules 指一份契约。找不到这些才落回本文件。
+domain = "asset"
+
+# ---------------- 资产 ----------------
+# 入口与出口是「领域 / 资产」两级；长期记忆是资产一级目录、领域一级子目录。
+# memory 的 path 写资产仓根：library = data/library/，platform = apps/。
+
+[[asset]]
+name = "context"
+label = "Context 入口"
+role = "source"
+path = "data/context/"
+layout = "domain-asset"
+
+[[asset]]
+name = "archive"
+label = "Archive 归档"
+role = "exit"
+path = "data/archive/"
+layout = "domain-asset"
+
+[[asset]]
+name = "report"
+label = "Report 报告"
+role = "memory"
+path = "data/report/"
+layout = "asset-domain"
+
+[[asset]]
+name = "library"
+label = "Library 图书馆"
+role = "memory"
+path = "data/library/"
+layout = "asset-domain"
+
+[[asset]]
+name = "history"
+label = "History 历史"
+role = "memory"
+path = "data/history/"
+layout = "asset-domain"
+
+[[asset]]
+name = "journal"
+label = "Journal 日志"
+role = "memory"
+path = "data/journal/"
+layout = "asset-domain"
+
+[[asset]]
+name = "profile"
+label = "Profile 档案"
+role = "memory"
+path = "data/profile/"
+layout = "asset-domain"
+
+[[asset]]
+name = "brochure"
+label = "Brochure 宣传册"
+role = "memory"
+path = "data/brochure/"
+layout = "asset-domain"
+
+[[asset]]
+name = "roadmap"
+label = "Roadmap 路线图"
+role = "memory"
+path = "data/roadmap/"
+layout = "asset-domain"
+
+[[asset]]
+name = "insight"
+label = "Insight 洞察"
+role = "memory"
+path = "data/insight/"
+layout = "asset-domain"
+
+[[asset]]
+name = "intention"
+label = "Intention 愿景"
+role = "memory"
+path = "data/intention/"
+layout = "asset-domain"
+
+[[asset]]
+name = "bylaw"
+label = "Bylaw 章程"
+role = "memory"
+path = "docs/bylaw/"
+layout = "asset-domain"
+
+[[asset]]
+name = "specification"
+label = "Specification 工程标准"
+role = "memory"
+path = "docs/specification/"
+layout = "asset-domain"
+
+[[asset]]
+name = "handbook"
+label = "Handbook 手册"
+role = "memory"
+path = "docs/handbook/"
+layout = "asset-domain"
+
+[[asset]]
+name = "gallery"
+label = "Gallery 案例"
+role = "memory"
+path = "docs/gallery/"
+layout = "asset-domain"
+
+[[asset]]
+name = "tutorial"
+label = "Tutorial 教程"
+role = "memory"
+path = "docs/tutorial/"
+layout = "asset-domain"
+
+[[asset]]
+name = "essay"
+label = "Essay 论文"
+role = "memory"
+path = "docs/essay/"
+layout = "asset-domain"
+
+[[asset]]
+name = "platform"
+label = "Platform 平台"
+role = "memory"
+path = "apps/"
+layout = "asset-domain"
+
+[[asset]]
+name = "toolkit"
+label = "Toolkit 标准库"
+role = "memory"
+path = "packages/"
+layout = "asset-domain"
+
+[[asset]]
+name = "laboratory"
+label = "Laboratory 实验室"
+role = "memory"
+path = "examples/"
+layout = "asset-domain"
+
+# ---------------- 关系 ----------------
+# from / to 可写角色名，也可写资产名。flip 交换前两段，same 保持。
+
+[[relation]]
+kind = "intake"
+from = "source"
+to = "memory"
+transform = "flip"
+
+[[relation]]
+kind = "archive"
+from = "source"
+to = "exit"
+transform = "same"
+
+[[relation]]
+kind = "archive"
+from = "memory"
+to = "exit"
+transform = "flip"
+
+# ---------------- 维护细节 ----------------
+# keep_today：文件名等于今天（UTC）时留在入口，隔天再搬。
+# scaffold：目录骨架文件，不当成待搬内容。
+
+[maintain]
+keep_today = true
+scaffold = [
+    "README.md",
+    "CHANGELOG.md",
+    "AGENTS.md",
+    "CONTRIBUTING.md",
+    "LICENSE",
+    "myst.yml",
+    ".gitignore",
+]

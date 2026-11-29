@@ -7,7 +7,7 @@
 | 轴 | 页面 | 状态 |
 |------|------|------|
 | `entity` | 待写 | 骨架 |
-| `domain` | 待写 | 骨架 |
+| `domain` | [asset maintain](domain/asset-maintain.md) | 已接数据源（契约驱动的通用资产维护） |
 | `adapter` | 待写 | 骨架 |
 | `category` | 待写 | 结构待定 |
 | `activity` | [qtclass](activity/qtclass.md) | 骨架，业务需求已锚定 |

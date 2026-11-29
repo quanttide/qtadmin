@@ -1,5 +1,7 @@
 use clap::{Parser, Subcommand};
 
+use crate::domain::asset;
+
 /// qtadmin CLI——第二大脑结构的名词 API。
 ///
 /// 五个二级子命令按第二大脑结构组织（设计正本 `docs/dev-guide/cli.md`），
@@ -61,6 +63,8 @@ enum EntityCommand {
 
 #[derive(Subcommand)]
 enum DomainCommand {
+    /// 资产（第二大脑通用资产维护，契约驱动）
+    Asset(asset::AssetArgs),
     /// 数据（data/）
     Data,
 }
@@ -71,9 +75,9 @@ enum AdapterCommand {
     Feishu,
 }
 
-pub fn run() {
+pub fn run() -> i32 {
     let cli = Cli::parse();
-    let path = match cli.command {
+    match cli.command {
         Command::Entity { subject } => {
             let name = match subject {
                 EntityCommand::Founder => "founder",
@@ -81,35 +85,48 @@ pub fn run() {
                 EntityCommand::Alliance => "alliance",
                 EntityCommand::Academy => "academy",
             };
-            format!("entity/{name}")
+            skeleton(&format!("entity/{name}"));
+            0
         }
-        Command::Domain { subject } => {
-            let name = match subject {
-                DomainCommand::Data => "data",
-            };
-            format!("domain/{name}")
-        }
+        Command::Domain { subject } => match subject {
+            DomainCommand::Asset(args) => match asset::run(&args) {
+                Ok(code) => code,
+                Err(error) => {
+                    eprintln!("{error}");
+                    1
+                }
+            },
+            DomainCommand::Data => {
+                skeleton("domain/data");
+                0
+            }
+        },
         Command::Adapter { subject } => {
             let name = match subject {
                 AdapterCommand::Feishu => "feishu",
             };
-            format!("adapter/{name}")
+            skeleton(&format!("adapter/{name}"));
+            0
         }
         Command::Category => {
             println!(
                 "category：范畴结构待定（{} 骨架）",
                 env!("CARGO_PKG_VERSION")
             );
-            return;
+            0
         }
         Command::Activity { subject } => {
             let name = match subject {
                 ActivityCommand::Qtclass => "qtclass",
             };
-            format!("activity/{name}")
+            skeleton(&format!("activity/{name}"));
+            0
         }
-    };
-    // 诚实标注：骨架已挂、数据源未接，不演戏
+    }
+}
+
+/// 骨架叶子诚实标注：结构已挂、数据源未接，不演戏。
+fn skeleton(path: &str) {
     println!(
         "{path}：结构已挂，数据源未接（{} 骨架）",
         env!("CARGO_PKG_VERSION")

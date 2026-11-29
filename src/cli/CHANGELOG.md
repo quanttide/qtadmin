@@ -1,5 +1,20 @@
 # CHANGELOG
 
+## [0.1.0-alpha.3] - 2026-11-29
+
+### Added
+
+- `domain asset maintain`：把 `qtfounder asset maintain` 泛化为第二大脑通用资产维护——资产名、路径、布局、迁移边全读契约，同一命令适用于结构不同的仓
+  - 契约查找：`--rules` → 环境变量 `QTADMIN_DOMAIN_ASSET_CONTRACT` → 自起点向上找 `.quanttide/asset-contract.toml` → 内置第二大脑通用契约（标准 `data/` + `docs/` + `apps/` + `packages/` + `examples/` 结构开箱可用）
+  - 入口支持「领域 / 资产」与「资产 / 领域」两种顺序，`asset` 布局的记忆资产还认不带领域层的一级目录；目标不覆盖，当天文件留守，`--check` / `--dry-run` / `--json` 与 qtfounder 同语义
+  - `--root` 是起点：沿祖先向上定位含契约 source 路径的仓根，走不到就报错，不返回空计划
+  - 退出码回传（`run()` 返回 i32），骨架叶子维持原样输出
+- API 参考 `docs/api-references/domain/asset-maintain.md`：命令面、数据对象、契约形状、布局与目标、边界与承诺；索引页 `domain` 行同步
+
+### Tests
+
+- 12 个单元测试 + 4 个集成测试：自定义资产名/路径/布局、两种目录顺序、无领域布局、冲突不覆盖、当天留守、向上定位与错误退出、帮助面与骨架兼容
+
 ## [0.1.0-alpha.2] - 2026-11-22
 
 ### Added
