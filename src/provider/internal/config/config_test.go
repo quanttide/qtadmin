@@ -9,6 +9,7 @@ import (
 func TestMain(m *testing.M) {
 	os.Unsetenv("QTADMIN_STORE_PATH")
 	os.Unsetenv("QTADMIN_ADDR")
+	os.Unsetenv("QTADMIN_API_BASE_URL")
 	os.Unsetenv("QTADMIN_LOG_LEVEL")
 	os.Unsetenv("QTADMIN_LOG_FORMAT")
 	os.Unsetenv("ADDR")
@@ -137,5 +138,26 @@ func TestLoad_LegacyEnvOverrides(t *testing.T) {
 	}
 	if cfg.Store.Path != "/legacy/data" {
 		t.Errorf("store path: got %q, want %q", cfg.Store.Path, "/legacy/data")
+	}
+}
+
+func TestAuthBase(t *testing.T) {
+	cfg, err := Load("")
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	if got, want := cfg.AuthBase(), "https://api.quanttide.com/qtcloud-auth"; got != want {
+		t.Errorf("auth base: got %q, want %q", got, want)
+	}
+
+	os.Setenv("QTADMIN_API_BASE_URL", "http://127.0.0.1:9000/")
+	defer os.Unsetenv("QTADMIN_API_BASE_URL")
+	cfg, err = Load("")
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	// 尾斜杠由 AuthBase 统一去掉，避免拼出双斜杠
+	if got, want := cfg.AuthBase(), "http://127.0.0.1:9000/qtcloud-auth"; got != want {
+		t.Errorf("auth base: got %q, want %q", got, want)
 	}
 }

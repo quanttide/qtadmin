@@ -1,5 +1,24 @@
 # CHANGELOG
 
+## [Unreleased]
+
+## [0.1.0] - 2026-12-12
+
+### Added
+
+- `GET /me`：透传上游 `qtcloud-auth/userinfo` 返回当前登录人账号信息；无 `Authorization` 返回 401，身份云故障返 502
+- 身份云接入：`internal/config` 新增 `APIBaseURL`（`QTADMIN_API_BASE_URL`，默认 `https://api.quanttide.com`）与 `AuthBase()`（`<base>/qtcloud-auth`），经 `quanttide-auth-toolkit` 的 `pkg/identity` 回查
+
+### Changed
+
+- 健康检查路径 `GET /health` → `GET /healthz`，返回 200 + 纯文本 `ok\n`（公开、不校验身份）；同时删除旧的 JSON 健康检查 handler
+- `cmd/server` 路由抽出为 `buildRouter(cfg)`，启动日志输出身份云基址
+- `go.mod`：go 指令 1.23.0 → 1.26.4（`quanttide-auth-toolkit/packages/go v0.1.0-alpha.2` 要求），新增该依赖
+
+### Tests
+
+- `cmd/server/main_test.go`：mock 身份云上游——`/healthz` 返 200 且 body 为 `ok\n`；`/me` 无 `Authorization` 返 401；带 `Bearer` 时透传上游并返 200
+
 ## [0.0.1] - 2026-06-18
 
 Go 重构版本，Python FastAPI → Go 全量迁移。

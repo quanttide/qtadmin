@@ -12,6 +12,7 @@ import (
 	"github.com/quanttide/qtadmin-provider/internal/api"
 	"github.com/quanttide/qtadmin-provider/internal/config"
 	"github.com/quanttide/qtadmin-provider/internal/store"
+	"github.com/quanttide/quanttide-auth-toolkit/packages/go/pkg/identity"
 )
 
 // qtadmin provider 壳：服务骨架（config/store/health/日志/优雅关闭）。
@@ -34,7 +35,7 @@ func main() {
 	}
 
 	setupLogger(cfg.Log)
-	slog.Info("config loaded", "addr", cfg.Server.Addr, "store", cfg.Store)
+	slog.Info("config loaded", "addr", cfg.Server.Addr, "store", cfg.Store, "auth", cfg.AuthBase())
 
 	st, err := store.New(cfg.Store)
 	if err != nil {
@@ -44,10 +45,7 @@ func main() {
 	defer st.Close()
 	slog.Info("store initialized", "driver", cfg.Store.Driver, "path", cfg.Store.Path)
 
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /health", api.Health)
-
-	// 领域路由注册点（恢复时从 examples/ 引入 handler）
+	mux := buildRouter(cfg)
 
 	handler := loggingMiddleware(mux)
 
@@ -69,6 +67,28 @@ func main() {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	srv.Shutdown(ctx)
+}
+
+// buildRouter 组装路由：只保留服务骨架与身份转发。
+// 身份判定不本地化，一律以身份云为准（/me 回查 /userinfo，走 toolkit 的 pkg/identity）。
+func buildRouter(cfg *config.Config) *http.ServeMux {
+	auth := identity.New(cfg.AuthBase())
+	meHandler := api.NewMeHandler(auth)
+
+	mux := http.NewServeMux()
+
+	// Health：公开、不校验身份
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte("ok\n"))
+	})
+
+	// 身份（唯一上游：qtcloud-auth）
+	mux.HandleFunc("GET /me", meHandler.ServeHTTP)
+
+	// 领域路由注册点（恢复时从 examples/ 引入 handler）
+
+	return mux
 }
 
 func setupLogger(lc config.LogConfig) {
