@@ -1,0 +1,73 @@
+name: Deploy docs preview to GitHub Pages
+
+# 预览发布：docs/ 合入 main 即发到 /qtadmin/preview/，供先看效果。
+# 正式发布走 deploy-docs.yml（docs/v* tag）→ 站点根 /qtadmin/。
+#
+# Pages 每次部署替换整站，所以预览产物必须自带站点根：根取最近一个 docs/* tag 的构建，
+# 没有 tag 时退回当前 main（保证站点不空）。不加这一步，main 一推预览就把正式页冲掉。
+on:
+  push:
+    branches: [main]
+    paths:
+      - docs/**
+      - .github/workflows/deploy-docs-preview.yml
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # 需要 tag 才能定位最近一次正式发布
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install MyST
+        run: npm install -g mystmd
+
+      # 站点根：最近一个 docs/* tag；没有 tag 时用当前 main
+      - name: Build official docs (site root)
+        run: |
+          set -euo pipefail
+          REF=$(git describe --tags --abbrev=0 --match 'docs/*' 2>/dev/null || echo HEAD)
+          echo "official ref: $REF"
+          git worktree add --detach /tmp/official "$REF"
+          cd /tmp/official/docs
+          BASE_URL=/qtadmin/ myst build --html
+          mkdir -p "$GITHUB_WORKSPACE/site"
+          cp -a _build/html/. "$GITHUB_WORKSPACE/site/"
+
+      - name: Build preview docs (/qtadmin/preview/)
+        run: |
+          set -euo pipefail
+          cd docs
+          BASE_URL=/qtadmin/preview/ myst build --html
+          mkdir -p "$GITHUB_WORKSPACE/site/preview"
+          cp -a _build/html/. "$GITHUB_WORKSPACE/site/preview/"
+
+      # SPA 路由无 fallback，深链 404 由首页兜底
+      - name: SPA fallback
+        run: cp "$GITHUB_WORKSPACE/site/index.html" "$GITHUB_WORKSPACE/site/404.html"
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ github.workspace }}/site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

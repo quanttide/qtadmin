@@ -1,13 +1,11 @@
-name: Deploy docs to GitHub Pages
+name: Deploy docs to GitHub Pages (release)
 
+# 正式发布：打 docs/v* tag 才发布到站点根（/qtadmin/）。
+# 日常 docs/ 改动走 deploy-docs-preview.yml，发布到 /qtadmin/preview/，不覆盖这里。
 on:
   push:
-    branches: [main]
-    paths:
-      - docs/**
-      - docs/myst.yml
-      - .github/workflows/deploy-docs.yml
-  workflow_dispatch:
+    tags:
+      - 'docs/**'
 
 permissions:
   contents: read
@@ -17,9 +15,6 @@ permissions:
 concurrency:
   group: pages
   cancel-in-progress: false
-
-env:
-  BASE_URL: /${{ github.event.repository.name }}
 
 jobs:
   deploy:
@@ -32,17 +27,26 @@ jobs:
         working-directory: docs
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+
       - name: Install MyST
         run: npm install -g mystmd
+
       - name: Build HTML
-        run: myst build --html
+        run: BASE_URL=/qtadmin/ myst build --html
+
+      # SPA 路由无 fallback，深链 404 由首页兜底
+      - name: SPA fallback
+        run: cp _build/html/index.html _build/html/404.html
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: docs/_build/html
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
