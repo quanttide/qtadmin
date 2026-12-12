@@ -6,7 +6,7 @@ qtadmin 是量潮体系的**对内监控面板**——以各种数据指标和�
 
 - Studio（Flutter，当前 0.1.3）：现存任务 / 评审 / 摩擦 / 角色四屏，为旧治理操作台实体，与监控面板定位不同物，去留未定
 - CLI（Rust）：空壳，去留待决策
-- Provider（Go）：空壳，仅 `GET /health`
+- Provider（Go，0.1.1）：数据面骨架 + 身份核对（`GET /healthz`、`GET /me` → `qtcloud-auth`），已按 qtclass 惯例上线阿里云 FC（`qtadmin-prod`，tag `provider/*` 触发部署）
 - Site（React）：展示站，自述已随定位修正
 
 ## 路线
