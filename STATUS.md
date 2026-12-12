@@ -12,7 +12,7 @@
 | Scope | 技术栈 | 最新版本 | 最近一次代码/元数据提交 | 本次实测 |
 |-------|--------|----------|--------------------------|----------|
 | `src/cli/` | Rust（cargo，edition 2021） | 0.1.0-alpha.3（2026-11-29） | `3ce106d` 2026-11-29 | `cargo test` 通过，18 项（14 单元 + 4 集成） |
-| `src/provider/` | Go（`go.mod` go 1.26.4） | 0.1.1（2026-12-12） | `ec0821e` 2026-12-12（部署链路与身份接入） | `go test ./...` 通过，15 个测试函数；线上 `https://qtadmin-prod-cysxhjbjjf.cn-hangzhou.fcapp.run` 的 `/healthz` 返 200 |
+| `src/provider/` | Go（`go.mod` go 1.26.4） | 0.1.2（2026-12-12） | `088d727` 2026-12-12（身份接入、部署链路、超时修复） | `go test ./...` 通过，15 个测试函数；线上 `https://api.quanttide.com/qtadmin/healthz` 返 200、`/qtadmin/me` 无凭据 401 |
 | `src/site/` | React 19 + TypeScript + Vite + ESLint | 0.1.0（2026-09-08） | `37e4140` 2026-09-08（初始化） | `npm run build` 通过；无测试脚本与测试文件 |
 | `src/studio/` | Flutter（本机 3.44.9 stable；CI 固定 3.44.8） | 0.2.0-alpha.1（CHANGELOG 无日期；tag `studio/v0.2.0-alpha.1` 指向 2026-08-11） | `af7dcf2` 2026-08-11 | `flutter test` 通过，24 项 |
 
@@ -62,12 +62,13 @@
 
 > 位置：`src/provider/`
 > 技术栈：Go（`go.mod` 声明 go 1.23.0；`net/http`、`log/slog`）
-> 最新版本：0.1.1（`internal/version/version.go` 的 `Version = "0.1.1"`；CHANGELOG [0.1.1] 2026-12-12）
+> 最新版本：0.1.2（`internal/version/version.go` 的 `Version = "0.1.2"`；CHANGELOG [0.1.2] 2026-12-12）
 
 ### 版本历史
 
 | 版本 | 日期 | 内容 |
 |------|------|------|
+| 0.1.2 | 2026-12-12 | 身份客户端超时 5s → 15s，修冷启动首个 `/me` 的 502 |
 | 0.1.1 | 2026-12-12 | 修容器启动：`WORKDIR /app` + 预建可写 `data`、镜像补 `ca-certificates`（首次上线 0.1.0 因 `/data` 权限与证书缺失起不来） |
 | 0.1.0 | 2026-12-12 | `GET /health` → `GET /healthz`；新增 `GET /me` 接入 `qtcloud-auth`（`QTADMIN_API_BASE_URL` 派生 `/qtcloud-auth`，经 `quanttide-auth-toolkit` 回查）；go 指令 1.23.0 → 1.26.4 |
 | 0.0.1 | 2026-06-18 | Go 重构（Python FastAPI → Go）：`GET /health`、配置管理、`log/slog` 日志、`internal/store`（FileStore，S3 预留）、统一错误响应；各领域 handler（human / connect / business） |
@@ -77,6 +78,7 @@
 - 服务骨架：config / store / health / 日志 / 优雅关闭；领域 handler 与模型已于 `403381f`（2026-08-11）拆分至各产品线仓库 `examples/`
 - 代码文件 7 个（不含测试）：`cmd/server/main.go`、`internal/api/{handler.go, response.go}`、`internal/config/config.go`、`internal/store/{store.go, filestore.go}`、`internal/version/version.go`
 - HTTP 端点：`GET /healthz`（公开，200 + `ok\n`）与 `GET /me`（透传 `Authorization` 回查 `qtcloud-auth/userinfo`，无头 401、上游故障 502）；环境变量前缀 `QTADMIN_`，兼容旧名 `ADDR` / `STORE_PATH`
+- 对外入口：`https://api.quanttide.com/qtadmin/{healthz,me}`（共享网关分组 `qtcloud` 的两条 API 映射，仓外手工建，清单与 ApiId 记在 `manifests/README.md`）；FC 直连域名亦可，但对外一律用统一域名
 - 测试：`go test ./...` 通过——`internal/config`、`internal/store` 两个包 11 个测试函数（config 6 + store 5）；`cmd/server`、`internal/api`、`internal/version` 无测试文件，2026-12-12 实测
 
 ### 规划进度
