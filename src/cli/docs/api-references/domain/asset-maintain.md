@@ -112,5 +112,5 @@ scaffold = ["README.md", "AGENTS.md"]
 ## 相关
 
 - 泛化来源：`qtfounder asset maintain`（`defaults/quanttide-founder/apps/qtfounder/src/cli`）
-- 设计正本：[`docs/dev-guide/cli.md`](../../../../docs/dev-guide/cli.md)
-- 路线：[`src/cli/ROADMAP.md`](../../../../ROADMAP.md)
+- 设计正本：[`docs/dev-guide/cli.md`](../../../../../docs/dev-guide/cli.md)
+- 路线：[`src/cli/ROADMAP.md`](../../../ROADMAP.md)

@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0
 
 ## [Unreleased]
 
+### 修复
+
+- API 参考的越级链接：`asset-maintain.md` 的设计正本与路线图各少走一级（`../../../../../docs/dev-guide/cli.md`、`../../../ROADMAP.md`）；`api-references/README.md` 的路线图链接由仓根 ROADMAP.md 改指 `src/cli/ROADMAP.md`
+
 ### Added
 - CLI `domain asset maintain`：把 `qtfounder asset maintain` 泛化为第二大脑通用资产维护（资产名/路径/布局/迁移边读契约，内置第二大脑通用契约，各仓可覆盖），版本升 0.1.0-alpha.3；命令面与边界见 `src/cli/docs/api-references/domain/asset-maintain.md`
 - 指标清单立节，首个指标选定：**线上端点可用性**（GET 靶单六站、200 为过、HTTP 探测为水源、验收方式=线上复核）；首跑抓出 www 死链（S3 无 TLS）——当日建 CDN 实例 + 改 CNAME 修复，基线二跑 **6 过 0 挂**；qtclass/healthz 404 单列为遗留
