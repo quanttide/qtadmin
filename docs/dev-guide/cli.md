@@ -1,19 +1,19 @@
-# 命令行API设计
+# 命令行 API 设计
 
-qtadmin entity，domain，adapter，category，activity 五个命令
+qtadmin CLI 以第二大脑的结构为基准做命令面，以它为数据源，命名以名词为主。
 
-qtadmin entity founder/company/alliance/academy
+## 命令
 
-qtadmin domain data/ etc
+| 命令 | 挂什么 | 下一级 |
+|------|--------|--------|
+| `entity` | 主体 | founder / company / alliance / academy |
+| `domain` | 领域 | `data/`；`domain asset maintain` |
+| `adapter` | 适配 | `feishu/` |
+| `category` | 范畴 | 结构待定 |
+| `activity` | 活动 | qtclass 等；enroll 属活动、不挂 entity |
 
-qtadmin domain asset maintain：第二大脑通用资产维护——从 `qtfounder asset maintain` 泛化，资产名/路径/布局/迁移边全读契约（缺省内置第二大脑通用契约，各仓可写 `.quanttide/asset/contract.toml` 覆盖），同一个命令服务整个第二大脑。命令面、数据对象与边界见 [`src/cli/docs/api-references/domain/asset-maintain.md`](../../src/cli/docs/api-references/domain/asset-maintain.md)。
+`domain asset maintain` 按契约维护资产目录：资产名、路径、布局、迁移边全读契约，仓里没写就走内置的第二大脑通用契约（标准 `data/` + `docs/` + `apps/` + `packages/` + `examples/` 结构），所以同一个命令服务结构不同的仓。支持 `--check` / `--dry-run` / `--json`，目标已存在时不覆盖、当天文件留守。
 
-qtadmin adapter feishu/ etc
+## 边界
 
-qtadmin activity qtclass 等——招生等活动，enroll 属活动不属主体，不挂 entity
-
-以社区第二大脑的结构为基准做 API，以它为数据源。以名词为主。
-
-API 参考按命令面展开：`src/cli/docs/api-references/`（逐命令的命令面、数据对象、边界与状态）。
-
-
+各命令的命令面、数据对象与边界的逐条 API 参考，随实现放在代码仓里，不在本站展开。

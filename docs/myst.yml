@@ -12,7 +12,7 @@ project:
   github: https://github.com/quanttide/qtadmin
   license: Proprietary
   toc:
-    - file: user-guide/index.md
+    - file: index.md
     - title: 开发指南
       children:
         - file: dev-guide/cli.md
@@ -20,4 +20,4 @@ project:
 site:
   template: book-theme
   options:
-    folders: false
+    folders: true
