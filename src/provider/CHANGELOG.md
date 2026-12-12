@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-12
+
+### Fixed
+
+- 容器内起不来：`store: create dir: mkdir /data: permission denied` —— 镜像里 cwd 是 `/`、进程以非 root 的 `app` 用户运行，而 store 默认路径是相对 cwd 的 `data`。Dockerfile 改为 `WORKDIR /app` + 预建 `/app/data` 并 chown 给 app 用户
+- 镜像补 `ca-certificates`：本服务出网访问 `qtcloud-auth`（https），alpine 基础镜像不自带根证书，缺了会在运行时才暴露 `x509: certificate signed by unknown authority`
+
+### Note
+
+- `0.1.0` 是首次部署尝试：FC 函数与触发器已建成，但镜像内实例启动即退出（上述 store 权限），接口 412 `CAExited`。修复后以 `0.1.1` 重发，`0.1.0` 不撤回、留作首次上线记录
+
 ## [0.1.0] - 2026-12-12
 
 ### Added

@@ -25,8 +25,17 @@ RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/qtadmin-server ./c
 
 FROM alpine:3.20
 
-RUN addgroup -S app && adduser -S -G app app
+# ca-certificates：本服务要出网访问 qtcloud-auth（https），alpine 基础镜像不自带根证书，
+# 缺了就是 x509 unknown authority，且只在运行时暴露。
+RUN apk add --no-cache ca-certificates \
+    && addgroup -S app && adduser -S -G app app
+
 COPY --from=build /out/qtadmin-server /usr/local/bin/qtadmin-server
+
+# store 默认路径是相对 cwd 的 "data"：把 cwd 定在 /app 并让 app 用户可写，
+# 否则非 root 用户在 / 下建 /data 会 permission denied，实例起来即退出。
+WORKDIR /app
+RUN mkdir -p /app/data && chown -R app:app /app
 
 USER app
 EXPOSE 8080
