@@ -72,7 +72,11 @@ func main() {
 // buildRouter 组装路由：只保留服务骨架与身份转发。
 // 身份判定不本地化，一律以身份云为准（/me 回查 /userinfo，走 toolkit 的 pkg/identity）。
 func buildRouter(cfg *config.Config) *http.ServeMux {
+	// toolkit 默认客户端超时 5 秒。容器冷启动时首次 TLS 握手到身份云就可能吃掉它，
+	// 表现为冷启动后第一个 /me 给 502 auth_upstream_unavailable（实测 2026-12-12 首次上线）。
+	// 放到 15 秒留余量；暖机后的请求仍在毫秒级。
 	auth := identity.New(cfg.AuthBase())
+	auth.HTTPClient = &http.Client{Timeout: 15 * time.Second}
 	meHandler := api.NewMeHandler(auth)
 
 	mux := http.NewServeMux()

@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-12
+
+### Fixed
+
+- 冷启动窗口里 `/me` 返回 502 `auth_upstream_unavailable`：`quanttide-auth-toolkit` 的默认 HTTP 客户端超时 5 秒，容器刚拉起时首次 TLS 握手到身份云就可能耗尽它。改为注入 15 秒超时的客户端（`identity.Client.HTTPClient`），暖机后请求仍在毫秒级
+
 ## [0.1.1] - 2026-12-12
 
 ### Fixed
