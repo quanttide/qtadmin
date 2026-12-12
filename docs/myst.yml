@@ -13,6 +13,10 @@ project:
   license: Proprietary
   toc:
     - file: user-guide/index.md
+    - title: 开发指南
+      children:
+        - file: dev-guide/cli.md
+        - file: dev-guide/go.md
 site:
   template: book-theme
   options:
