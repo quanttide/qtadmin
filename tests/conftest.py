@@ -68,11 +68,11 @@ def store_path():
 
 
 def _wait_for_health(url: str, timeout: int):
-    """轮询 /health 直到返回 200。"""
+    """轮询 /healthz 直到返回 200。"""
     deadline = time.time() + timeout
     while time.time() < deadline:
         try:
-            resp = urllib.request.urlopen(f"{url}/health")
+            resp = urllib.request.urlopen(f"{url}/healthz")
             if resp.status == 200:
                 return
         except urllib.error.URLError:

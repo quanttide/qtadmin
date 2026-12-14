@@ -45,7 +45,7 @@ srv := httptest.NewServer(buildRouter(cfg))
 - **公开、不校验身份**：探测发生在登录之前，鉴权会把它变成死锁。
 - **不碰 store**：健康检查只回答"进程还在不在"，存储故障由业务端点自己报。
 - **固定返回 `200` + `ok\n`**：探测只看状态码与固定 body，不解析 JSON。
-- 2026-12-12 由 `GET /health` 改为 `GET /healthz`（与 qtclass provider 对齐），同时删掉旧 JSON handler——同一服务不保留两个健康端点。
+- 2026-12-12 由 `GET /healthz` 改为 `GET /healthz`（与 qtclass provider 对齐），同时删掉旧 JSON handler——同一服务不保留两个健康端点。
 - 容器里端口固定 `8080`，而服务内建默认监听 `:8000`，部署时必须显式注入 `QTADMIN_ADDR=:8080`；否则探不到端口，实例永远不健康。
 
 ## 5. 身份：只回查，不在本地判定
