@@ -4,7 +4,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
-	"strings"
+
+	"github.com/quanttide/quanttide-auth-toolkit/packages/go/pkg/identity"
 
 	"github.com/quanttide/qtadmin-provider/internal/store"
 )
@@ -90,4 +91,4 @@ func Load(path string) (*Config, error) {
 }
 
 // AuthBase 身份云上游基址（qtcloud-auth，本服务唯一允许的上游依赖）。
-func (c *Config) AuthBase() string { return strings.TrimRight(c.APIBaseURL, "/") + "/qtcloud-auth" }
+func (c *Config) AuthBase() string { return identity.AuthBaseURL(c.APIBaseURL) }
